@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WOD FINDER — CrossFit Workout Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --accent: #e8ff00;
+    --accent2: #ff4d1c;
+    --text: #f0f0f0;
+    --muted: #666;
+    --tag-bg: #222;
+    --card-hover: #1c1c1c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    border-bottom: 2px solid var(--accent);
+    padding: 20px 32px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .logo {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+
+  .logo-main {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(40px, 6vw, 72px);
+    letter-spacing: 4px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .logo-sub {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    letter-spacing: 6px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .header-stats {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* LAYOUT */
+  .layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    min-height: calc(100vh - 100px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 24px;
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    height: calc(100vh - 100px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .filter-section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    background: transparent;
+    color: var(--muted);
+    user-select: none;
+  }
+
+  .chip:hover {
+    border-color: var(--text);
+    color: var(--text);
+  }
+
+  .chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+  }
+
+  .chip.active-red {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: #fff;
+  }
+
+  .duration-slider {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    background: var(--accent);
+    border-radius: 0;
+    cursor: pointer;
+  }
+
+  .slider-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--accent);
+    min-width: 44px;
+  }
+
+  .reset-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 10px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+    width: 100%;
+    margin-top: auto;
+  }
+
+  .reset-btn:hover {
+    border-color: var(--accent2);
+    color: var(--accent2);
+  }
+
+  /* MAIN */
+  .main {
+    padding: 24px 32px;
+  }
+
+  .results-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .results-count {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--muted);
+  }
+
+  .results-count span {
+    color: var(--accent);
+  }
+
+  .sort-group {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .sort-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .sort-btn {
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.15s;
+  }
+
+  .sort-btn.active, .sort-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* WORKOUT GRID */
+  .workout-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+  }
+
+  .workout-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .workout-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--accent);
+    transform: scaleY(0);
+    transition: transform 0.2s ease;
+    transform-origin: bottom;
+  }
+
+  .workout-card:hover::before { transform: scaleY(1); }
+  .workout-card:hover { background: var(--card-hover); border-color: #444; transform: translateX(2px); }
+
+  .card-header {
+    padding: 16px 20px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .workout-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .workout-type-badge {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 1px;
+    flex-shrink: 0;
+  }
+
+  .badge-amrap { background: #1a3a1a; color: #4afa4a; border: 1px solid #2a5a2a; }
+  .badge-fortime { background: #3a1a1a; color: #fa4a4a; border: 1px solid #5a2a2a; }
+  .badge-emom { background: #1a2a3a; color: #4a8afa; border: 1px solid #2a4a6a; }
+  .badge-tabata { background: #3a2a1a; color: #faaa4a; border: 1px solid #5a4a2a; }
+  .badge-strength { background: #2a1a3a; color: #aa4afa; border: 1px solid #4a2a6a; }
+  .badge-chipper { background: #1a3a3a; color: #4afafa; border: 1px solid #2a6a6a; }
+
+  .card-description {
+    padding: 0 20px 14px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #aaa;
+    font-family: 'Barlow', sans-serif;
+    white-space: pre-line;
+  }
+
+  .card-footer {
+    padding: 10px 20px 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border: 1px solid;
+    border-radius: 1px;
+  }
+
+  .tag-muscle { color: #e8b44a; border-color: #4a3a1a; background: #1e1a10; }
+  .tag-equip { color: #6eb8f0; border-color: #1a3050; background: #101828; }
+  .tag-duration { color: #aaa; border-color: var(--border); background: transparent; }
+
+  .card-meta {
+    display: flex;
+    gap: 16px;
+    padding: 0 20px 12px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .meta-item { display: flex; align-items: center; gap: 5px; }
+  .meta-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+  .dot-easy { background: #4afa4a; }
+  .dot-medium { background: #faaa4a; }
+  .dot-hard { background: #fa4a4a; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    grid-column: 1 / -1;
+    padding: 80px 20px;
+    text-align: center;
+  }
+
+  .empty-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.3;
+  }
+
+  .empty-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .empty-sub {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid #333;
+    max-width: 580px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-top: 3px solid var(--accent);
+    animation: slideUp 0.2s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .modal::-webkit-scrollbar { width: 4px; }
+  .modal::-webkit-scrollbar-thumb { background: var(--border); }
+
+  .modal-header {
+    padding: 24px 28px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .modal-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 3px;
+    line-height: 1;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 24px;
+    cursor: pointer;
+    padding: 4px;
+    line-height: 1;
+    transition: color 0.15s;
+  }
+
+  .modal-close:hover { color: var(--accent2); }
+
+  .modal-body { padding: 0 28px 28px; }
+
+  .modal-wod {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 20px;
+    font-size: 15px;
+    line-height: 1.8;
+    color: #ddd;
+    white-space: pre-line;
+    margin-bottom: 20px;
+    font-family: 'Barlow', sans-serif;
+    border-left: 3px solid var(--accent);
+  }
+
+  .modal-section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .modal-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+
+  .modal-scaling {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 16px 20px;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #aaa;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+      position: static;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header { padding: 16px 20px; }
+    .main { padding: 20px; }
+    .workout-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-main">WOD FINDER</div>
+    <div class="logo-sub">CrossFit Workout Filter Tool</div>
+  </div>
+  <div class="header-stats">
+    <div class="stat">
+      <div class="stat-num" id="totalCount">0</div>
+      <div class="stat-label">Total WODs</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="filteredCount">0</div>
+      <div class="stat-label">Showing</div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <div>
+      <div class="filter-section-title">Workout Type</div>
+      <div class="chip-group" id="typeFilters">
+        <div class="chip" data-group="type" data-val="AMRAP">AMRAP</div>
+        <div class="chip" data-group="type" data-val="For Time">For Time</div>
+        <div class="chip" data-group="type" data-val="EMOM">EMOM</div>
+        <div class="chip" data-group="type" data-val="Tabata">Tabata</div>
+        <div class="chip" data-group="type" data-val="Strength">Strength</div>
+        <div class="chip" data-group="type" data-val="Chipper">Chipper</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="filter-section-title">Muscle Stimulus</div>
+      <div class="chip-group" id="muscleFilters">
+        <div class="chip" data-group="muscle" data-val="Legs">Legs</div>
+        <div class="chip" data-group="muscle" data-val="Pull">Pull</div>
+        <div class="chip" data-group="muscle" data-val="Push">Push</div>
+        <div class="chip" data-group="muscle" data-val="Core">Core</div>
+        <div class="chip" data-group="muscle" data-val="Posterior Chain">Posterior Chain</div>
+        <div class="chip" data-group="muscle" data-val="Full Body">Full Body</div>
+        <div class="chip" data-group="muscle" data-val="Cardio">Cardio</div>
+        <div class="chip" data-group="muscle" data-val="Shoulders">Shoulders</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="filter-section-title">Equipment</div>
+      <div class="chip-group" id="equipFilters">
+        <div class="chip" data-group="equip" data-val="No Equipment">No Equipment</div>
+        <div class="chip" data-group="equip" data-val="Barbell">Barbell</div>
+        <div class="chip" data-group="equip" data-val="Dumbbells">Dumbbells</div>
+        <div class="chip" data-group="equip" data-val="Kettlebell">Kettlebell</div>
+        <div class="chip" data-group="equip" data-val="Pull-up Bar">Pull-up Bar</div>
+        <div class="chip" data-group="equip" data-val="Box">Box</div>
+        <div class="chip" data-group="equip" data-val="Jump Rope">Jump Rope</div>
+        <div class="chip" data-group="equip" data-val="Rings">Rings</div>
+        <div class="chip" data-group="equip" data-val="Bike/Row">Bike/Row</div>
+        <div class="chip" data-group="equip" data-val="Wall Ball">Wall Ball</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="filter-section-title">Difficulty</div>
+      <div class="chip-group">
+        <div class="chip" data-group="difficulty" data-val="Beginner">Beginner</div>
+        <div class="chip" data-group="difficulty" data-val="Intermediate">Intermediate</div>
+        <div class="chip" data-group="difficulty" data-val="Advanced">Advanced</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="filter-section-title">Max Duration (min)</div>
+      <div class="duration-slider">
+        <div class="slider-row">
+          <input type="range" id="durationSlider" min="5" max="60" value="60" step="5">
+          <div class="slider-val" id="durationVal">60</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="reset-btn" id="resetBtn">↺ Reset All Filters</button>
+
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <div class="results-bar">
+      <div class="results-count" id="resultsLabel">Showing <span>0</span> workouts</div>
+      <div class="sort-group">
+        <span class="sort-label">Sort:</span>
+        <button class="sort-btn active" data-sort="default">Default</button>
+        <button class="sort-btn" data-sort="duration">Duration</button>
+        <button class="sort-btn" data-sort="difficulty">Difficulty</button>
+      </div>
+    </div>
+    <div class="workout-grid" id="workoutGrid"></div>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div>
+        <div style="margin-bottom:6px;" id="modalBadge"></div>
+        <div class="modal-name" id="modalName"></div>
+      </div>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-wod" id="modalWod"></div>
+      <div class="modal-section-title">Muscle Stimulus & Equipment</div>
+      <div class="modal-tags" id="modalTags"></div>
+      <div class="modal-section-title">Scaling Notes</div>
+      <div class="modal-scaling" id="modalScaling"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const WORKOUTS = [
+  {
+    name: "CINDY",
+    type: "AMRAP",
+    duration: 20,
+    difficulty: "Intermediate",
+    muscles: ["Pull","Push","Core","Full Body"],
+    equipment: ["Pull-up Bar"],
+    description: "20 min AMRAP:\n5 Pull-ups\n10 Push-ups\n15 Air Squats",
+    scaling: "Pull-ups → Ring rows or banded pull-ups. Push-ups → Knee push-ups or incline. Scale reps to 3/6/9 for beginners.",
+  },
+  {
+    name: "FRAN",
+    type: "For Time",
+    duration: 15,
+    difficulty: "Advanced",
+    muscles: ["Pull","Push","Shoulders","Full Body"],
+    equipment: ["Barbell","Pull-up Bar"],
+    description: "For Time:\n21-15-9\nThrusters (95/65 lb)\nPull-ups",
+    scaling: "Reduce load (75/55 → 65/45). Banded pull-ups. Target sub-10 min.",
+  },
+  {
+    name: "MURPH",
+    type: "For Time",
+    duration: 60,
+    difficulty: "Advanced",
+    muscles: ["Pull","Push","Legs","Full Body","Cardio"],
+    equipment: ["Pull-up Bar"],
+    description: "For Time (with vest 20/14 lb):\n1 Mile Run\n100 Pull-ups\n200 Push-ups\n300 Air Squats\n1 Mile Run\n\nPartition the middle as needed.",
+    scaling: "Remove vest. Partition: 20 rounds of 5/10/15. Banded pull-ups. Half Murph = 1 run + 50/100/150.",
+  },
+  {
+    name: "GRACE",
+    type: "For Time",
+    duration: 10,
+    difficulty: "Advanced",
+    muscles: ["Full Body","Push","Posterior Chain","Shoulders"],
+    equipment: ["Barbell"],
+    description: "For Time:\n30 Clean & Jerks\n(135/95 lb)",
+    scaling: "Scale load to 95/65 or even 75/55. Focus on cycling technique over weight.",
+  },
+  {
+    name: "ANNIE",
+    type: "For Time",
+    duration: 15,
+    difficulty: "Intermediate",
+    muscles: ["Core","Cardio"],
+    equipment: ["Jump Rope"],
+    description: "For Time:\n50-40-30-20-10\nDouble Unders\nSit-ups",
+    scaling: "Double unders → 2.5x single unders (125-100-75-50-25). AbMat sit-ups are standard.",
+  },
+  {
+    name: "KELLY",
+    type: "For Time",
+    duration: 40,
+    difficulty: "Advanced",
+    muscles: ["Legs","Cardio","Core"],
+    equipment: ["Box"],
+    description: "5 Rounds For Time:\n400m Run\n30 Box Jumps (24/20 in)\n30 Wall Balls (20/14 lb)",
+    scaling: "Reduce to 3 rounds. Box step-ups. Reduce wall ball load.",
+  },
+  {
+    name: "JACKIE",
+    type: "For Time",
+    duration: 15,
+    difficulty: "Intermediate",
+    muscles: ["Pull","Posterior Chain","Cardio","Shoulders"],
+    equipment: ["Barbell","Pull-up Bar","Bike/Row"],
+    description: "For Time:\n1,000m Row\n50 Thrusters (45/35 lb)\n30 Pull-ups",
+    scaling: "Thrusters stay light by design. Banded pull-ups. Scale row to 750m.",
+  },
+  {
+    name: "CHELSEA",
+    type: "EMOM",
+    duration: 30,
+    difficulty: "Intermediate",
+    muscles: ["Pull","Push","Legs","Full Body"],
+    equipment: ["Pull-up Bar"],
+    description: "30 min EMOM:\n5 Pull-ups\n10 Push-ups\n15 Air Squats\n\n(Each round must complete before next minute starts)",
+    scaling: "Reduce reps 3/6/9. Rest every other minute as needed. Banded pull-ups.",
+  },
+  {
+    name: "DEATH BY THRUSTERS",
+    type: "EMOM",
+    duration: 20,
+    difficulty: "Advanced",
+    muscles: ["Full Body","Legs","Shoulders","Push"],
+    equipment: ["Barbell"],
+    description: "EMOM until failure:\nMin 1: 1 Thruster\nMin 2: 2 Thrusters\n... add 1 rep each min\n\n(95/65 lb — stop when you can't finish the minute)",
+    scaling: "Use lighter load (75/55 or 65/45). Set a max target round, e.g. aim for round 8-10.",
+  },
+  {
+    name: "DEVIL'S PRESS",
+    type: "For Time",
+    duration: 25,
+    difficulty: "Intermediate",
+    muscles: ["Full Body","Posterior Chain","Push","Shoulders"],
+    equipment: ["Dumbbells"],
+    description: "For Time:\n5 Rounds\n10 Devil's Press (50/35 lb DBs)\n15 Box Jumps (24/20 in)\n\nDevil's Press = Burpee + DB snatch",
+    scaling: "Scale DBs to 35/25 lb. Box step-ups. Reduce to 3 rounds.",
+  },
+  {
+    name: "KB SWING EMOM",
+    type: "EMOM",
+    duration: 20,
+    difficulty: "Beginner",
+    muscles: ["Posterior Chain","Core","Cardio"],
+    equipment: ["Kettlebell"],
+    description: "20 min EMOM:\nOdd: 15 Russian KB Swings\nEven: 10 Goblet Squats\n\n(53/35 lb KB)",
+    scaling: "Perfect for 35-40 lb KB. Reduce swings to 10 if form breaks. American swings for advanced.",
+  },
+  {
+    name: "PUSH PULL GRIND",
+    type: "Strength",
+    duration: 35,
+    difficulty: "Intermediate",
+    muscles: ["Push","Pull","Shoulders","Core"],
+    equipment: ["Dumbbells","Pull-up Bar"],
+    description: "5 Sets — rest 90 sec between sets:\n8 DB Strict Press\n8 Bent-Over DB Rows\n10 Push-ups\nMax Pull-ups\n\nLog your reps each round.",
+    scaling: "Reduce push press reps to 6. Ring rows instead of pull-ups. Great with 35 lb DBs.",
+  },
+  {
+    name: "FLIGHT SIMULATOR",
+    type: "For Time",
+    duration: 25,
+    difficulty: "Advanced",
+    muscles: ["Cardio","Core"],
+    equipment: ["Jump Rope"],
+    description: "Unbroken Double Unders (restart if broken):\n5-10-15-20-25-30-35-40-45-50-45-40-35-30-25-20-15-10-5\n\nMust redo set if you trip.",
+    scaling: "Reduce top range to 30. Single unders at 2x. Great jump rope benchmark.",
+  },
+  {
+    name: "THE SEVEN",
+    type: "For Time",
+    duration: 45,
+    difficulty: "Advanced",
+    muscles: ["Full Body","Pull","Push","Posterior Chain","Cardio"],
+    equipment: ["Barbell","Pull-up Bar","Kettlebell"],
+    description: "7 Rounds For Time:\n7 Handstand Push-ups\n7 Thrusters (135/95 lb)\n7 Knees-to-Elbows\n7 Deadlifts (245/165 lb)\n7 Burpees\n7 KB Swings (70/53 lb)\n7 Pull-ups",
+    scaling: "Pike push-ups, reduce loads significantly, reduce rounds to 3-5.",
+  },
+  {
+    name: "BLACKJACK",
+    type: "For Time",
+    duration: 30,
+    difficulty: "Intermediate",
+    muscles: ["Push","Core","Legs","Full Body"],
+    equipment: ["No Equipment"],
+    description: "For Time:\n21-20-19-18...1 Push-ups\n+\n1-2-3...20-21 Air Squats\n\n(Complete matching rounds simultaneously)",
+    scaling: "Scale push-ups to knees. This is pure bodyweight. Great travel WOD.",
+  },
+  {
+    name: "FILTHY FIFTY",
+    type: "Chipper",
+    duration: 50,
+    difficulty: "Advanced",
+    muscles: ["Full Body","Legs","Pull","Push","Core","Cardio"],
+    equipment: ["Barbell","Box","Kettlebell","Pull-up Bar","Jump Rope","Wall Ball"],
+    description: "For Time (Chipper):\n50 Box Jumps\n50 Jumping Pull-ups\n50 KB Swings (35 lb)\n50 Walking Lunges\n50 K2E\n50 Push Press (45 lb)\n50 Hip Extensions\n50 Wall Balls\n50 Burpees\n50 Double Unders",
+    scaling: "Reduce all reps to 30. Scale equipment as needed.",
+  },
+  {
+    name: "TABATA THIS",
+    type: "Tabata",
+    duration: 20,
+    difficulty: "Intermediate",
+    muscles: ["Full Body","Pull","Core","Legs","Cardio"],
+    equipment: ["Pull-up Bar","Bike/Row"],
+    description: "Tabata (8 rounds: 20s on / 10s off) — score lowest round of each:\nRow (calories)\nSquats\nPull-ups\nSit-ups\nPush-ups\n\n1 min rest between exercises.",
+    scaling: "Ring rows for pull-ups. Bike instead of row. Score is sum of all lowest rounds.",
+  },
+  {
+    name: "DB DEATH",
+    type: "AMRAP",
+    duration: 20,
+    difficulty: "Intermediate",
+    muscles: ["Full Body","Shoulders","Push","Posterior Chain"],
+    equipment: ["Dumbbells"],
+    description: "20 min AMRAP:\n10 DB Thrusters\n10 DB Hang Power Cleans\n10 DB Push Press\n200m Run\n\n(35/25 lb DBs)",
+    scaling: "35 lb DBs are perfect for this. Reduce reps to 6 each to maintain intensity.",
+  },
+  {
+    name: "KETTLEBELL QUEEN",
+    type: "For Time",
+    duration: 20,
+    difficulty: "Intermediate",
+    muscles: ["Full Body","Posterior Chain","Legs","Core"],
+    equipment: ["Kettlebell"],
+    description: "For Time:\n5 Rounds:\n10 KB Deadlifts\n10 KB Goblet Squats\n10 KB Swings (American)\n10 KB Reverse Lunges (5 each leg)\n\n(53/35 lb)",
+    scaling: "40 lb KB is great. Reduce to Russian swings. 3 rounds for beginners.",
+  },
+  {
+    name: "STRICT PRESS LADDER",
+    type: "Strength",
+    duration: 30,
+    difficulty: "Beginner",
+    muscles: ["Shoulders","Push","Core"],
+    equipment: ["Barbell"],
+    description: "Strict Press:\nSet 1: 5 reps @ 60% 1RM\nSet 2: 4 reps @ 70%\nSet 3: 3 reps @ 80%\nSet 4: 2 reps @ 87%\nSet 5: 1 rep @ 93%\n\nRest 2-3 min between sets",
+    scaling: "Great for building pressing strength. Substitute DB press if no barbell.",
+  },
+  {
+    name: "RUNNING DIANE",
+    type: "For Time",
+    duration: 20,
+    difficulty: "Advanced",
+    muscles: ["Posterior Chain","Push","Shoulders","Cardio"],
+    equipment: ["Barbell"],
+    description: "For Time:\n21-15-9:\nDeadlifts (225/155 lb)\nHandstand Push-ups\n\nWith 400m run before and after",
+    scaling: "Scale deadlift to 185/125. Pike push-ups. Reduce to 15-12-9.",
+  },
+  {
+    name: "ZERO EQUIPMENT GRINDER",
+    type: "AMRAP",
+    duration: 25,
+    difficulty: "Beginner",
+    muscles: ["Push","Core","Legs","Full Body","Cardio"],
+    equipment: ["No Equipment"],
+    description: "25 min AMRAP:\n10 Burpees\n15 Push-ups\n20 Air Squats\n25 Sit-ups\n200m Run (or 50 jumping jacks)",
+    scaling: "Perfect for travel or home. Scale push-ups to incline. Add vest for more challenge.",
+  },
+  {
+    name: "RING MUSCLE-UP PREP",
+    type: "Strength",
+    duration: 30,
+    difficulty: "Advanced",
+    muscles: ["Pull","Push","Core","Shoulders"],
+    equipment: ["Rings"],
+    description: "Every 3 min x 5 rounds:\n2-4 Ring Muscle-ups\n5 Ring Dips\n7 Ring Rows (feet elevated)\n\nFocus on turnover and false grip.",
+    scaling: "Jumping muscle-ups → strict pull-ups + dips. Great muscle-up skill builder.",
+  },
+  {
+    name: "ASSAULT BIKE SUFFER",
+    type: "Tabata",
+    duration: 15,
+    difficulty: "Intermediate",
+    muscles: ["Full Body","Cardio","Legs","Push","Pull"],
+    equipment: ["Bike/Row"],
+    description: "5 Rounds:\n30 sec Max Assault Bike cals\n30 sec Rest\n30 sec Max Assault Bike cals\n2 min Rest\n\nScore total calories. The bike never lies.",
+    scaling: "Target 10+ cals per 30 sec interval. Row substitution works well.",
+  },
+  {
+    name: "3-2-1 PRESS",
+    type: "Strength",
+    duration: 25,
+    difficulty: "Intermediate",
+    muscles: ["Shoulders","Push","Core","Full Body"],
+    equipment: ["Dumbbells","Kettlebell"],
+    description: "6 Rounds:\n3 DB Strict Press\n2 DB Push Press\n1 DB Push Jerk\n\n(Increase weight each round if possible. 35-50 lb range)\n\nRest 90 sec between rounds.",
+    scaling: "Great with 35 lb DBs progressing to 40+ lb KB. Builds pressing confidence.",
+  },
+  {
+    name: "WALLBALL SNIPER",
+    type: "For Time",
+    duration: 20,
+    difficulty: "Intermediate",
+    muscles: ["Legs","Shoulders","Full Body","Cardio"],
+    equipment: ["Wall Ball"],
+    description: "For Time:\n100 Wall Balls (20/14 lb)\n(Every time you break, do 5 burpees)\n\nGoal: unbroken or minimal sets",
+    scaling: "Scale to 14/10 lb. Reduce to 75 reps. 10-foot target standard.",
+  },
+];
+
+// State
+let activeFilters = { type: [], muscle: [], equip: [], difficulty: [] };
+let maxDuration = 60;
+let currentSort = 'default';
+
+function getTypeClass(type) {
+  const map = { 'AMRAP':'amrap','For Time':'fortime','EMOM':'emom','Tabata':'tabata','Strength':'strength','Chipper':'chipper' };
+  return map[type] || 'amrap';
+}
+
+function getDotClass(diff) {
+  return { 'Beginner':'easy','Intermediate':'medium','Advanced':'hard' }[diff] || 'easy';
+}
+
+function filterWorkouts() {
+  return WORKOUTS.filter(w => {
+    if (activeFilters.type.length && !activeFilters.type.includes(w.type)) return false;
+    if (activeFilters.muscle.length && !activeFilters.muscle.some(m => w.muscles.includes(m))) return false;
+    if (activeFilters.equip.length && !activeFilters.equip.some(e => w.equipment.includes(e))) return false;
+    if (activeFilters.difficulty.length && !activeFilters.difficulty.includes(w.difficulty)) return false;
+    if (w.duration > maxDuration) return false;
+    return true;
+  });
+}
+
+function sortWorkouts(wods) {
+  if (currentSort === 'duration') return [...wods].sort((a,b) => a.duration - b.duration);
+  if (currentSort === 'difficulty') {
+    const order = { 'Beginner':0,'Intermediate':1,'Advanced':2 };
+    return [...wods].sort((a,b) => order[a.difficulty] - order[b.difficulty]);
+  }
+  return wods;
+}
+
+function renderCard(w) {
+  const card = document.createElement('div');
+  card.className = 'workout-card';
+
+  const typeClass = getTypeClass(w.type);
+  const dotClass = getDotClass(w.difficulty);
+  const muscleTags = w.muscles.map(m => `<span class="tag tag-muscle">${m}</span>`).join('');
+  const equipTags = w.equipment.map(e => `<span class="tag tag-equip">${e}</span>`).join('');
+
+  card.innerHTML = `
+    <div class="card-header">
+      <div class="workout-name">${w.name}</div>
+      <span class="workout-type-badge badge-${typeClass}">${w.type}</span>
+    </div>
+    <div class="card-meta">
+      <div class="meta-item"><div class="meta-dot dot-${dotClass}"></div>${w.difficulty}</div>
+      <div class="meta-item">⏱ ${w.duration} min</div>
+    </div>
+    <div class="card-description">${w.description}</div>
+    <div class="card-footer">
+      ${muscleTags}${equipTags}
+    </div>
+  `;
+
+  card.addEventListener('click', () => openModal(w));
+  return card;
+}
+
+function render() {
+  const filtered = sortWorkouts(filterWorkouts());
+  const grid = document.getElementById('workoutGrid');
+  grid.innerHTML = '';
+
+  document.getElementById('filteredCount').textContent = filtered.length;
+  document.getElementById('resultsLabel').innerHTML = `Showing <span>${filtered.length}</span> workout${filtered.length !== 1 ? 's' : ''}`;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">🏋️</div>
+      <div class="empty-title">No WODs Match</div>
+      <div class="empty-sub">Try removing some filters to find a workout</div>
+    </div>`;
+    return;
+  }
+
+  filtered.forEach(w => grid.appendChild(renderCard(w)));
+}
+
+function openModal(w) {
+  const typeClass = getTypeClass(w.type);
+  document.getElementById('modalBadge').innerHTML = `<span class="workout-type-badge badge-${typeClass}">${w.type} · ${w.duration} min · ${w.difficulty}</span>`;
+  document.getElementById('modalName').textContent = w.name;
+  document.getElementById('modalWod').textContent = w.description;
+
+  const tags = [
+    ...w.muscles.map(m => `<span class="tag tag-muscle">${m}</span>`),
+    ...w.equipment.map(e => `<span class="tag tag-equip">${e}</span>`),
+  ].join('');
+  document.getElementById('modalTags').innerHTML = tags;
+  document.getElementById('modalScaling').textContent = w.scaling;
+
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+// Chip toggle
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const group = chip.dataset.group;
+    const val = chip.dataset.val;
+    const arr = activeFilters[group];
+    const idx = arr.indexOf(val);
+    if (idx === -1) {
+      arr.push(val);
+      chip.classList.add('active');
+    } else {
+      arr.splice(idx, 1);
+      chip.classList.remove('active');
+    }
+    render();
+  });
+});
+
+// Duration slider
+const slider = document.getElementById('durationSlider');
+const durVal = document.getElementById('durationVal');
+slider.addEventListener('input', () => {
+  maxDuration = +slider.value;
+  durVal.textContent = slider.value;
+  render();
+});
+
+// Sort buttons
+document.querySelectorAll('.sort-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentSort = btn.dataset.sort;
+    render();
+  });
+});
+
+// Reset
+document.getElementById('resetBtn').addEventListener('click', () => {
+  activeFilters = { type: [], muscle: [], equip: [], difficulty: [] };
+  maxDuration = 60;
+  slider.value = 60;
+  durVal.textContent = '60';
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  render();
+});
+
+// Modal close
+document.getElementById('modalClose').addEventListener('click', () => {
+  document.getElementById('modalOverlay').classList.remove('open');
+});
+document.getElementById('modalOverlay').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('modalOverlay')) {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('modalOverlay').classList.remove('open');
+});
+
+// Init
+document.getElementById('totalCount').textContent = WORKOUTS.length;
+render();
+</script>
+</body>
+</html>
